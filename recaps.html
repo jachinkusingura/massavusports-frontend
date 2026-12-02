@@ -53,20 +53,25 @@
 
     <main class="container guide-wrap">
         <h1 class="section-title">Weekly Matchday Recaps</h1>
-        <p style="color:#94a3b8; max-width:760px; margin-bottom:1.4rem;">Every week of the season, summarised from verified results: scorelines, standout games, the Premier League top five and a look at the fixtures ahead. Start with the <a class="gold" href="/recaps/2026-11-02.html">latest recap</a>.</p>
+        <p style="color:#94a3b8; max-width:760px; margin-bottom:1.4rem;">Every week of the season, summarised automatically from verified results: scorelines, standout games, the Premier League top five and upcoming fixtures. Start with the <a class="gold" href="/recaps/2026-11-30.html">latest recap</a>.</p>
+        <section class="guide-card" id="liveLatestRecapCard" style="display:none;"></section>
         <section class="guide-card">
             <h2>All recaps</h2>
-            <ul style="list-style:none;margin:0;padding:0;"><li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-11-02.html"><strong>Week 11: 2 Nov – 8 Nov</strong></a> &mdash; 3 results, 6 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-10-26.html"><strong>Week 10: 26 Oct – 1 Nov</strong></a> &mdash; 23 results, 57 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-10-19.html"><strong>Week 9: 19 Oct – 25 Oct</strong></a> &mdash; 12 results, 29 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-10-12.html"><strong>Week 8: 12 Oct – 18 Oct</strong></a> &mdash; 16 results, 29 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-10-05.html"><strong>Week 7: 5 Oct – 11 Oct</strong></a> &mdash; 17 results, 32 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-09-28.html"><strong>Week 6: 28 Sept – 4 Oct</strong></a> &mdash; 6 results, 11 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-09-21.html"><strong>Week 5: 21 Sept – 27 Sept</strong></a> &mdash; 5 results, 10 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-09-14.html"><strong>Week 4: 14 Sept – 20 Sept</strong></a> &mdash; 9 results, 20 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-09-07.html"><strong>Week 3: 7 Sept – 13 Sept</strong></a> &mdash; 7 results, 11 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-08-31.html"><strong>Week 2: 31 Aug – 6 Sept</strong></a> &mdash; 7 results, 20 goals</li>
-<li style="margin-bottom:0.7rem;"><a class="gold" href="/recaps/2026-08-24.html"><strong>Week 1: 24 Aug – 30 Aug</strong></a> &mdash; 9 results, 14 goals</li></ul>
+            <ul id="recapsIndexList" style="list-style:none;margin:0;padding:0;"><li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-11-30.html"><strong>Week 15: 30 Nov – 6 Dec</strong></a> &mdash; 7 results, 19 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-11-23.html"><strong>Week 14: 23 Nov – 29 Nov</strong></a> &mdash; 10 results, 22 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-11-16.html"><strong>Week 13: 16 Nov – 22 Nov</strong></a> &mdash; 16 results, 41 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-11-09.html"><strong>Week 12: 9 Nov – 15 Nov</strong></a> &mdash; 6 results, 11 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-11-02.html"><strong>Week 11: 2 Nov – 8 Nov</strong></a> &mdash; 16 results, 47 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-10-26.html"><strong>Week 10: 26 Oct – 1 Nov</strong></a> &mdash; 23 results, 57 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-10-19.html"><strong>Week 9: 19 Oct – 25 Oct</strong></a> &mdash; 12 results, 29 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-10-12.html"><strong>Week 8: 12 Oct – 18 Oct</strong></a> &mdash; 16 results, 29 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-10-05.html"><strong>Week 7: 5 Oct – 11 Oct</strong></a> &mdash; 17 results, 32 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-09-28.html"><strong>Week 6: 28 Sept – 4 Oct</strong></a> &mdash; 6 results, 11 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-09-21.html"><strong>Week 5: 21 Sept – 27 Sept</strong></a> &mdash; 5 results, 10 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-09-14.html"><strong>Week 4: 14 Sept – 20 Sept</strong></a> &mdash; 9 results, 20 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-09-07.html"><strong>Week 3: 7 Sept – 13 Sept</strong></a> &mdash; 7 results, 11 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-08-31.html"><strong>Week 2: 31 Aug – 6 Sept</strong></a> &mdash; 7 results, 20 goals</li>
+<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/2026-08-24.html"><strong>Week 1: 24 Aug – 30 Aug</strong></a> &mdash; 9 results, 14 goals</li></ul>
         </section>
     </main>
 
@@ -90,6 +95,51 @@
             var b = document.getElementById('mobile-menu-btn'), n = document.getElementById('nav-links');
             if (b && n) b.addEventListener('click', function () { n.classList.toggle('open'); });
         });
+    </script>
+    <script>
+    (async function syncLiveRecaps() {
+        try {
+            var h = { apikey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuandqcGp1eWVlZHFmaW50cXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NTU0OTQsImV4cCI6MjA5MzIzMTQ5NH0.AY7tdZar9qmA0Cyd5FLQgn12nTBROKTGGtlkNv9szio', Authorization: 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVuandqcGp1eWVlZHFmaW50cXp0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc2NTU0OTQsImV4cCI6MjA5MzIzMTQ5NH0.AY7tdZar9qmA0Cyd5FLQgn12nTBROKTGGtlkNv9szio' };
+            var res = await fetch('https://enjwjpjuyeedqfintqzt.supabase.co/rest/v1/massavu_matches?select=id,competition,kickoffutc,home,away,scoreh,scorea,status&status=eq.FT&limit=2000', { headers: h });
+            if (!res.ok) return;
+            var rows = await res.json();
+            if (!Array.isArray(rows) || !rows.length) return;
+            var notes = {};
+            try {
+                var nRes = await fetch('https://enjwjpjuyeedqfintqzt.supabase.co/rest/v1/massavu_lineups?match_id=like.recap_*&select=*', { headers: h });
+                if (nRes.ok) {
+                    var nRows = await nRes.json();
+                    nRows.forEach(function (r) { if (r && r.lineup) notes[r.lineup.weekMonday || String(r.match_id).replace(/^recap_/, '')] = r.lineup; });
+                }
+            } catch (e) {}
+            var weeks = {};
+            rows.forEach(function (r) {
+                var ds = String(r.kickoffutc || '').slice(0, 10);
+                if (!ds) return;
+                var d = new Date(ds + 'T00:00:00Z');
+                var dow = (d.getUTCDay() + 6) % 7;
+                var mon = new Date(d.getTime() - dow * 86400000).toISOString().slice(0, 10);
+                (weeks[mon] = weeks[mon] || []).push({ comp: r.competition, date: ds, home: r.home, away: r.away, sh: +r.scoreh || 0, sa: +r.scorea || 0 });
+            });
+            var keys = Object.keys(weeks).sort();
+            if (!keys.length) return;
+            var latest = keys[keys.length - 1];
+            var ms = weeks[latest];
+            var goals = ms.reduce(function (s, x) { return s + x.sh + x.sa; }, 0);
+            var end = new Date(new Date(latest + 'T00:00:00Z').getTime() + 6 * 86400000).toISOString().slice(0, 10);
+            var note = notes[latest] || {};
+            var box = document.getElementById('liveLatestRecapCard');
+            if (box) {
+                var rowsHtml = ms.slice().sort(function (a, b) { return b.date.localeCompare(a.date); }).slice(0, 10)
+                    .map(function (x) { return '<tr><td>' + x.date + '</td><td>' + x.home + '</td><td><strong>' + x.sh + ' - ' + x.sa + '</strong></td><td>' + x.away + '</td></tr>'; }).join('');
+                box.innerHTML = '<h2>Latest Live Matchweek: ' + (note.headline || (latest + ' to ' + end)) + '</h2>' +
+                    (note.commentary ? '<p>' + note.commentary + '</p>' : '') +
+                    '<p>' + ms.length + ' completed matches &middot; ' + goals + ' goals scored.</p>' +
+                    '<table class="guide-table"><thead><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th></tr></thead><tbody>' + rowsHtml + '</tbody></table>';
+                box.style.display = 'block';
+            }
+        } catch (e) {}
+    })();
     </script>
 </body>
 

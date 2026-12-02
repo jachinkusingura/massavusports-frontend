@@ -409,6 +409,49 @@ window.MASSAVU_SUPABASE = (function () {
             } catch (e) { return false; }
         },
 
+        /** Save a weekly recap editorial note to Supabase cloud (stored in massavu_lineups with recap_ prefix) + localStorage */
+        saveRecapNote: async function (weekMonday, noteObj) {
+            const key = String(weekMonday || '').trim();
+            if (!key) return { ok: false, error: 'Missing week key' };
+            const record = {
+                weekMonday: key,
+                headline: (noteObj.headline || '').trim(),
+                commentary: (noteObj.commentary || '').trim(),
+                updatedAt: new Date().toISOString()
+            };
+            const notes = JSON.parse(localStorage.getItem('massavu_recap_notes') || '{}');
+            notes[key] = record;
+            localStorage.setItem('massavu_recap_notes', JSON.stringify(notes));
+            return await request('massavu_lineups', { match_id: 'recap_' + key, lineup: record });
+        },
+
+        /** Load all weekly recap editorial notes from Supabase cloud */
+        loadRecapNotesFromCloud: async function () {
+            const localNotes = JSON.parse(localStorage.getItem('massavu_recap_notes') || '{}');
+            const { url, key } = getCreds();
+            if (!url || !key || key.length < 20) return localNotes;
+            try {
+                const res = await fetch(`${url}/rest/v1/massavu_lineups?match_id=like.recap_*&select=*`, {
+                    headers: { 'apikey': key, 'Authorization': `Bearer ${key}` }
+                });
+                if (!res.ok) return localNotes;
+                const rows = await res.json();
+                const merged = { ...localNotes };
+                if (Array.isArray(rows)) {
+                    rows.forEach(r => {
+                        if (r && r.lineup && typeof r.lineup === 'object') {
+                            const wk = r.lineup.weekMonday || String(r.match_id || '').replace(/^recap_/, '');
+                            if (wk) merged[wk] = { ...r.lineup, weekMonday: wk };
+                        }
+                    });
+                }
+                localStorage.setItem('massavu_recap_notes', JSON.stringify(merged));
+                return merged;
+            } catch (e) {
+                return localNotes;
+            }
+        },
+
         /** Save (upsert) team lineup for a match */
         saveLineup: async function (matchId, lineupData) {
             const lineups = JSON.parse(localStorage.getItem(STORAGE_KEYS.LINEUPS) || '{}');

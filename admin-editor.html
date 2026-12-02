@@ -659,6 +659,7 @@
         <div class="sidebar-menu">
             <a id="nav-standings" onclick="switchTab('standings')">
                 <i class="fa-solid fa-table-list"></i> Standings</a>
+            <a id="nav-recaps" onclick="switchTab('recaps')"><i class="fa-solid fa-newspaper"></i> Weekly Recaps</a>
             <a id="nav-messages" onclick="switchTab('messages')">
                 <i class="fa-solid fa-envelope"></i> Messages Inbox <span id="inboxBadge" style="margin-left:auto;background:#facc15;color:#0b1329;font-size:0.68rem;font-weight:900;padding:1px 7px;border-radius:99px;">0</span></a>
         </div>
@@ -965,6 +966,42 @@
 
 
         
+        <!-- TAB: WEEKLY RECAPS -->
+        <div id="tab-recaps" class="tab-panel">
+            <div class="editor-card">
+                <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.75rem;margin-bottom:1rem;">
+                    <div>
+                        <h2 style="margin-bottom:0.25rem;"><i class="fa-solid fa-newspaper"></i> Automatic Weekly Recaps &amp; Editorial Notes</h2>
+                        <p style="color:#94a3b8;font-size:0.84rem;margin:0;">Every completed (FT) result you enter automatically generates a weekly recap on <code>recaps.html</code>. Add a short headline and 2–4 sentences of matchday commentary below to make each week's recap unique for readers &amp; Google AdSense.</p>
+                    </div>
+                    <a href="recaps.html" target="_blank" class="btn btn-secondary"><i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Recaps</a>
+                </div>
+
+                <div style="display:grid;grid-template-columns:1fr 2fr;gap:1rem;margin-bottom:1rem;">
+                    <div>
+                        <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.35rem;font-weight:700;">Select Matchweek</label>
+                        <select id="recapWeekSelect" class="form-control" onchange="onRecapWeekChange()"></select>
+                    </div>
+                    <div>
+                        <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.35rem;font-weight:700;">Custom Weekly Headline (Optional)</label>
+                        <input type="text" id="recapHeadlineInput" class="form-control" placeholder="e.g. Vipers edge UPDF away as Kitara hit four past Maroons">
+                    </div>
+                </div>
+
+                <div id="recapAutoSummaryBox" style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.08);border-radius:10px;padding:1rem;margin-bottom:1rem;font-size:0.86rem;color:#cbd5e1;"></div>
+
+                <div style="margin-bottom:1rem;">
+                    <label style="display:block;font-size:0.8rem;color:#94a3b8;margin-bottom:0.35rem;font-weight:700;">Matchday Commentary (Your own analysis — 2 to 5 sentences)</label>
+                    <textarea id="recapCommentaryInput" class="form-control" rows="4" placeholder="Write key talking points from this week's UPL &amp; FUFA Big League action (standout performers, title race shifts, derby atmosphere, or surprise results)..."></textarea>
+                </div>
+
+                <div style="display:flex;align-items:center;gap:0.85rem;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" onclick="saveRecapNoteFromAdmin()"><i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish Recap Note</button>
+                    <span id="recapSaveStatus" style="font-size:0.83rem;color:#86efac;"></span>
+                </div>
+            </div>
+        </div>
+
         <!-- TAB: MESSAGES INBOX -->
         <div id="tab-messages" class="tab-panel">
             <div class="editor-card">
@@ -1072,6 +1109,7 @@
             if (tabId === 'competitions') renderCompetitionsTable();
             if (tabId === 'teams') renderTeamsTable();
             if (tabId === 'standings') renderStandingsTable();
+            if (tabId === 'recaps') renderRecapsManager();
             if (tabId === 'messages') renderMessagesInbox();
             if (tabId === 'posts') renderPostsTable();
             updateStatsCounters();
@@ -2043,6 +2081,91 @@
             wrapper.innerHTML = html;
         }
 
+        function getRecapMondayIso(dateStr) {
+            if (!dateStr) return '';
+            const d = new Date(dateStr.slice(0, 10) + 'T00:00:00Z');
+            if (isNaN(d)) return '';
+            const dow = (d.getUTCDay() + 6) % 7;
+            return new Date(d.getTime() - dow * 86400000).toISOString().slice(0, 10);
+        }
+
+        function getRecapWeeksMap() {
+            const matches = getStoredMatches().filter(m => m.status === 'FT' && (m.date || m.kickoffutc));
+            const map = {};
+            matches.forEach(m => {
+                const ds = (m.date || m.kickoffutc || '').slice(0, 10);
+                const wk = getRecapMondayIso(ds);
+                if (!wk) return;
+                (map[wk] = map[wk] || []).push({ ...m, _date: ds });
+            });
+            return map;
+        }
+
+        async function renderRecapsManager() {
+            const sel = document.getElementById('recapWeekSelect');
+            if (!sel) return;
+            if (window.MASSAVU_SUPABASE && window.MASSAVU_SUPABASE.loadRecapNotesFromCloud) {
+                await window.MASSAVU_SUPABASE.loadRecapNotesFromCloud();
+            }
+            const weeks = getRecapWeeksMap();
+            const keys = Object.keys(weeks).sort().reverse();
+            const prevVal = sel.value;
+            sel.innerHTML = keys.map((k, idx) => {
+                const weekNum = keys.length - idx;
+                const endIso = new Date(new Date(k + 'T00:00:00Z').getTime() + 6 * 86400000).toISOString().slice(0, 10);
+                return `<option value="${k}">Week ${weekNum}: ${k} to ${endIso} (${weeks[k].length} FT)</option>`;
+            }).join('');
+            if (prevVal && keys.includes(prevVal)) sel.value = prevVal;
+            onRecapWeekChange();
+        }
+
+        function onRecapWeekChange() {
+            const sel = document.getElementById('recapWeekSelect');
+            const summaryBox = document.getElementById('recapAutoSummaryBox');
+            const headIn = document.getElementById('recapHeadlineInput');
+            const commIn = document.getElementById('recapCommentaryInput');
+            const statusEl = document.getElementById('recapSaveStatus');
+            if (!sel || !sel.value) return;
+            if (statusEl) statusEl.textContent = '';
+
+            const wk = sel.value;
+            const weeks = getRecapWeeksMap();
+            const ms = weeks[wk] || [];
+            const goals = ms.reduce((s, m) => s + Number(m.scoreh || 0) + Number(m.scorea || 0), 0);
+            const biggest = ms.slice().sort((a, b) => Math.abs((b.scoreh || 0) - (b.scorea || 0)) - Math.abs((a.scoreh || 0) - (a.scorea || 0)))[0];
+            if (summaryBox) {
+                summaryBox.innerHTML = `<strong>Auto-computed stats for week of ${wk}:</strong> ${ms.length} completed matches, ${goals} total goals` +
+                    (biggest ? `, biggest win: <strong>${biggest.home} ${biggest.scoreh}-${biggest.scorea} ${biggest.away}</strong>` : '') + '.';
+            }
+            const notes = JSON.parse(localStorage.getItem('massavu_recap_notes') || '{}');
+            const n = notes[wk] || {};
+            if (headIn) headIn.value = n.headline || '';
+            if (commIn) commIn.value = n.commentary || '';
+        }
+
+        async function saveRecapNoteFromAdmin() {
+            const sel = document.getElementById('recapWeekSelect');
+            const headIn = document.getElementById('recapHeadlineInput');
+            const commIn = document.getElementById('recapCommentaryInput');
+            const statusEl = document.getElementById('recapSaveStatus');
+            if (!sel || !sel.value) return;
+            const wk = sel.value;
+            const payload = {
+                headline: headIn ? headIn.value : '',
+                commentary: commIn ? commIn.value : ''
+            };
+            if (statusEl) statusEl.textContent = 'Saving to Supabase...';
+            let ok = false;
+            if (window.MASSAVU_SUPABASE && window.MASSAVU_SUPABASE.saveRecapNote) {
+                const res = await window.MASSAVU_SUPABASE.saveRecapNote(wk, payload);
+                ok = !!(res && res.ok);
+            }
+            if (statusEl) {
+                statusEl.style.color = ok ? '#86efac' : '#facc15';
+                statusEl.textContent = ok ? 'Saved & live on recaps.html!' : 'Saved locally (check Supabase connection).';
+            }
+        }
+
         function saveSupaCreds() {
             const url = document.getElementById('supabaseUrlInput').value.trim();
             const key = document.getElementById('supabaseKeyInput').value.trim();
@@ -2115,6 +2238,7 @@
                 if (window.MASSAVU_SUPABASE.loadMatchesFromCloud) {
                     const ok = await window.MASSAVU_SUPABASE.loadMatchesFromCloud();
                     if (window.MASSAVU_SUPABASE.loadContactMessagesFromCloud) await window.MASSAVU_SUPABASE.loadContactMessagesFromCloud();
+                    if (window.MASSAVU_SUPABASE.loadRecapNotesFromCloud) await window.MASSAVU_SUPABASE.loadRecapNotesFromCloud();
                     renderMessagesInbox();
                     if (text) text.textContent = ok ? 'Supabase Connected' : 'Local Standalone';
                     recalculateStandingsEngine();

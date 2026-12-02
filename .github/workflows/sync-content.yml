@@ -1,0 +1,36 @@
+name: Auto-Sync Weekly Recaps & Content
+
+on:
+  schedule:
+    - cron: '0 21 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate recaps, club profiles, homepage & sitemap from Supabase
+        run: node tools/generate-content.js
+
+      - name: Commit and push updated static pages
+        run: |
+          git config user.name "MassavuSports Bot"
+          git config user.email "jachinkusingura60@gmail.com"
+          git add index.html clubs.html recaps.html recaps/ sitemap.xml
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-sync recaps, clubs, homepage & sitemap from Supabase"
+            git push
+          else
+            echo "No content changes to commit."
+          fi
