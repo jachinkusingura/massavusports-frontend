@@ -288,6 +288,58 @@ ${FOOT}${extraBody}
   FT.forEach(x => { const k = iso(mondayOf(x.date)); (weeks[k] = weeks[k] || []).push(x); });
   const weekKeys = Object.keys(weeks).sort();
 
+  function autoEditorial(k, idx, ms, uplFull, endIso) {
+    const fblMatches = ms.filter(x => x.comp === BIG);
+    const uplMatches = ms.filter(x => x.comp === UPL);
+    const leader = uplFull[0];
+    const runnerUp = uplFull[1];
+    const gap = leader && runnerUp ? leader.pts - runnerUp.pts : 0;
+
+    const biggest = ms.slice().sort((a, b) => Math.abs(b.sh - b.sa) - Math.abs(a.sh - a.sa) || (b.sh + b.sa) - (a.sh + a.sa))[0];
+    const awayWins = ms.filter(x => x.sa > x.sh);
+    const draws = ms.filter(x => x.sh === x.sa);
+    const highScoring = ms.slice().sort((a, b) => (b.sh + b.sa) - (a.sh + a.sa))[0];
+
+    // Varied natural headline
+    let headline = '';
+    if (leader && leader.p > 0 && biggest && Math.abs(biggest.sh - biggest.sa) >= 2) {
+      const winner = biggest.sh > biggest.sa ? biggest.home : biggest.away;
+      headline = `${leader.club} lead the UPL as ${winner} impress in ${biggest.sh}-${biggest.sa} win`;
+    } else if (leader && leader.p > 0 && awayWins.length > 0) {
+      const aw = awayWins[0];
+      headline = `${leader.club} hold top spot while ${aw.away} claim key road win at ${aw.home}`;
+    } else if (highScoring) {
+      headline = `${highScoring.home} ${highScoring.sh}-${highScoring.sa} ${highScoring.away} headlines Week ${idx + 1} action`;
+    }
+
+    const sentences = [];
+    if (leader && leader.p > 0) {
+      const gapText = gap === 0 && runnerUp ? `level on points with ${runnerUp.club}` : runnerUp ? `${gap} ${gap === 1 ? 'point' : 'points'} ahead of ${runnerUp.club}` : '';
+      sentences.push(`${leader.club} finished the week at the summit of the Uganda Premier League on ${plural(leader.pts, 'point')}${gapText ? ' (' + gapText + ')' : ''} after ${plural(leader.p, 'match')}.`);
+    }
+    if (biggest && Math.abs(biggest.sh - biggest.sa) >= 2) {
+      const wTeam = biggest.sh > biggest.sa ? biggest.home : biggest.away;
+      const lTeam = biggest.sh > biggest.sa ? biggest.away : biggest.home;
+      sentences.push(`${wTeam} delivered the week's most emphatic victory, defeating ${lTeam} ${biggest.sh}-${biggest.sa} on ${fmtShort(biggest.date)}.`);
+    } else if (highScoring && (highScoring.sh + highScoring.sa) >= 3) {
+      sentences.push(`Supporters saw plenty of attacking intent in ${highScoring.home} vs ${highScoring.away}, which finished ${highScoring.sh}-${highScoring.sa} on ${fmtShort(highScoring.date)}.`);
+    }
+    if (awayWins.length > 0) {
+      const sampleAway = awayWins.slice(0, 2).map(x => `${x.away} (${x.sh}-${x.sa} at ${x.home})`).join(' and ');
+      sentences.push(`Travelling sides showed real resilience, with ${awayWins.length === 1 ? 'a notable road victory for ' + sampleAway : 'away wins recorded by ' + sampleAway}.`);
+    } else if (draws.length > 0) {
+      sentences.push(`Tightly contested fixtures were a theme across the matchweek, with ${plural(draws.length, 'match')} finishing level.`);
+    }
+    if (fblMatches.length > 0) {
+      const fblTop = fblMatches.slice().sort((a, b) => (b.sh + b.sa) - (a.sh + a.sa))[0];
+      sentences.push(`In the FUFA Big League, ${fblMatches.length} ${fblMatches.length === 1 ? 'fixture was' : 'fixtures were'} completed, highlighted by ${fblTop.home} ${fblTop.sh}-${fblTop.sa} ${fblTop.away}.`);
+    } else if (uplMatches.length > 0 && sentences.length < 3) {
+      sentences.push(`All ${plural(uplMatches.length, 'result')} from the week have been verified and factored into the live league standings.`);
+    }
+
+    return { headline, commentary: sentences.join(' ') };
+  }
+
   function recapPage(k, idx) {
     const start = toD(k), end = new Date(start.getTime() + 6 * DAY), endIso = iso(end);
     const ms = weeks[k];
@@ -298,7 +350,13 @@ ${FOOT}${extraBody}
     const hiScore = ms.slice().sort((a, b) => (b.sh + b.sa) - (a.sh + a.sa))[0];
     const cleanSheets = ms.reduce((s, x) => s + (x.sa === 0 ? 1 : 0) + (x.sh === 0 ? 1 : 0), 0);
     const label = `${fmtShort(k)} – ${fmtShort(endIso)} ${end.getUTCFullYear()}`;
-    const note = recapNotes[k] || {};
+    const uplFull = table(endIso, UPL);
+    const auto = autoEditorial(k, idx, ms, uplFull, endIso);
+    const manualNote = recapNotes[k] || {};
+    const note = {
+      headline: manualNote.headline || auto.headline,
+      commentary: manualNote.commentary || auto.commentary
+    };
     const byComp = [UPL, BIG].map(comp => {
       const list = ms.filter(x => x.comp === comp);
       if (!list.length) return '';
@@ -306,7 +364,7 @@ ${FOOT}${extraBody}
       return `<h3>${esc(comp)} results</h3>
             <table class="guide-table"><thead><tr><th>Date</th><th>Home</th><th>Score</th><th>Away</th></tr></thead><tbody>${rows}</tbody></table>`;
     }).join('\n');
-    const upl = table(endIso, UPL).slice(0, 5);
+    const upl = uplFull.slice(0, 5);
     const uplRows = upl.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.club)}</td><td>${r.p}</td><td>${r.w}-${r.d}-${r.l}</td><td>${r.gf - r.ga > 0 ? '+' : ''}${r.gf - r.ga}</td><td><strong>${r.pts}</strong></td></tr>`).join('');
     const nextFrom = iso(new Date(end.getTime() + DAY)), nextTo = iso(new Date(end.getTime() + 8 * DAY));
     const nx = SCHED.filter(x => x.date >= nextFrom && x.date <= nextTo);
@@ -356,7 +414,10 @@ ${FOOT}${extraBody}
     const items = weekKeys.map((k, i) => {
       const ms = weeks[k], end = iso(new Date(toD(k).getTime() + 6 * DAY));
       const goals = ms.reduce((s, x) => s + x.sh + x.sa, 0);
-      const n = recapNotes[k] || {};
+      const uplFull = table(end, UPL);
+      const auto = autoEditorial(k, i, ms, uplFull, end);
+      const manual = recapNotes[k] || {};
+      const n = { headline: manual.headline || auto.headline, commentary: manual.commentary || auto.commentary };
       const title = n.headline ? `Week ${i + 1}: ${esc(n.headline)} (${fmtShort(k)} – ${fmtShort(end)})` : `Week ${i + 1}: ${fmtShort(k)} – ${fmtShort(end)}`;
       return `<li style="margin-bottom:0.85rem;"><a class="gold" href="/recaps/${k}.html"><strong>${title}</strong></a> &mdash; ${plural(ms.length, 'result')}, ${plural(goals, 'goal')}${n.commentary ? `<div style="font-size:0.84rem;color:#94a3b8;margin-top:0.2rem;">${esc(n.commentary)}</div>` : ''}</li>`;
     }).reverse().join('\n');
@@ -468,7 +529,12 @@ ${FOOT}${extraBody}
     const latestWk = weekKeys[weekKeys.length - 1];
     const latestMs = weeks[latestWk] || [];
     const latestGoals = latestMs.reduce((s, x) => s + x.sh + x.sa, 0);
-    const latestNote = recapNotes[latestWk] || {};
+    const latestEnd = iso(new Date(toD(latestWk).getTime() + 6 * DAY));
+    const latestAuto = autoEditorial(latestWk, weekKeys.length - 1, latestMs, uplTable, latestEnd);
+    const latestNote = {
+      headline: (recapNotes[latestWk] && recapNotes[latestWk].headline) || latestAuto.headline,
+      commentary: (recapNotes[latestWk] && recapNotes[latestWk].commentary) || latestAuto.commentary
+    };
 
     idxHtml = idxHtml.replace(
       /<div id="fixtures-container">[\s\S]*?<\/div>\s*<\/div>\s*<div id="panel-results"/,
