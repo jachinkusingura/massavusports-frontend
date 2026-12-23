@@ -153,7 +153,22 @@ async function loadFromSupabase() {
             var b = document.getElementById('mobile-menu-btn'), n = document.getElementById('nav-links');
             if (b && n) b.addEventListener('click', function () { n.classList.toggle('open'); });
         });
-    </script>`;
+    </script>
+    <!-- Adsterra Ad Units -->
+    <div class="adsterra-banner-slot" style="display:flex;justify-content:center;margin:1.5rem auto;min-height:250px;">
+        <script>
+          atOptions = {
+            'key' : 'bd9c2e0230a294675ebb648fa3ffa012',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org/22/bd9c2e0230a294675ebb648fa3ffa012"></script>
+    </div>
+    <script data-cfasync="false" src="https://bauval.org/14/e0bd44bbd555f1f09c43b59fd1c71bce"></script>
+    <script data-cfasync="false" src="https://abscloud.org/1/c7020c7c6de4f2105c6bb683c494b2a4"></script>`;
 
   const CSS = `
         .guide-wrap { max-width: 980px; padding: 3rem 1.25rem 4rem; }
